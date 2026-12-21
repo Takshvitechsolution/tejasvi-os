@@ -1,3 +1,6 @@
+# Tejasvi OS Server Packages
+# Optional Server Stack (Podman, OpenSSH, Nginx, Fail2Ban)
+
 podman
 openssh-server
 nginx

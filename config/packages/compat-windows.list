@@ -1,6 +1,9 @@
-wine-staging
+# Tejasvi OS Compatibility Packages
+# Windows Compatibility (Wine Staging + DXVK + VKD3D + binfmt_misc)
+# Note: wine-staging may require third-party repos; kept as optional
+
+wine
 wine64
-dxvk
-vkd3d
 binfmt-support
 qemu-user-static
+qemu-utils

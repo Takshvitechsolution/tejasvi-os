@@ -1,3 +1,6 @@
+# Tejasvi OS Base System Packages
+# Minimal Debian LTS + Btrfs + LUKS2 + VirtIO + Nftables
+
 linux-image-amd64
 live-boot
 live-config
@@ -5,3 +8,5 @@ btrfs-progs
 cryptsetup
 virtio-drivers
 systemd
+nftables
+dbus
