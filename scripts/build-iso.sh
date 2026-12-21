@@ -14,10 +14,11 @@ fi
 if ! command -v lb &>/dev/null; then
   echo "[*] Installing live-build and dependencies..."
   apt-get update -qq
-  apt-get install -y -qq \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
     live-build debootstrap xorriso squashfs-tools \
     genisoimage dpkg-dev fakeroot debhelper \
-    isolinux syslinux grub-pc-bin grub-efi-amd64-bin mtools
+    isolinux syslinux grub-pc-bin grub-efi-amd64-bin mtools \
+    linux-image-amd64
 fi
 
 BUILD_DIR="build"
@@ -31,14 +32,17 @@ lb config \
   --distribution bookworm \
   --architectures amd64 \
   --linux-flavours amd64 \
-  --binary-images iso \
-  --debian-installer false \
+  --linux-packages linux-image-amd64 \
+  --binary-images iso-hybrid \
   --archive-areas "main contrib non-free-firmware" \
   --mirror-bootstrap "http://deb.debian.org/debian/" \
   --mirror-chroot "http://deb.debian.org/debian/" \
   --mirror-chroot-security "http://security.debian.org/debian-security" \
   --mirror-binary "http://deb.debian.org/debian/" \
-  --mirror-binary-security "http://security.debian.org/debian-security"
+  --mirror-binary-security "http://security.debian.org/debian-security" \
+  --bootappend-live "boot=live components quiet splash" \
+  --initramfs compression lz4 \
+  --firmware-binary non-free
 
 # Inject package lists
 mkdir -p config/package-lists

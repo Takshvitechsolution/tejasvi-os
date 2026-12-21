@@ -29,20 +29,11 @@ jobs:
       - name: Install Build Dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq \
-            live-build \
-            debootstrap \
-            xorriso \
-            squashfs-tools \
-            genisoimage \
-            dpkg-dev \
-            fakeroot \
-            debhelper \
-            isolinux \
-            syslinux \
-            grub-pc-bin \
-            grub-efi-amd64-bin \
-            mtools
+          DEBIAN_FRONTEND=noninteractive sudo apt-get install -y -qq \
+            live-build debootstrap xorriso squashfs-tools \
+            genisoimage dpkg-dev fakeroot debhelper \
+            isolinux syslinux grub-pc-bin grub-efi-amd64-bin mtools \
+            linux-image-amd64
       - name: Build Tejasvi OS ISO
         run: |
           sudo chmod +x scripts/*.sh scripts/tejasvi-ctl
