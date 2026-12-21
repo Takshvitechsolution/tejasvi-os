@@ -12,10 +12,11 @@ fi
 # Ensure live-build is installed
 if ! command -v lb &>/dev/null; then
   echo "[*] Installing live-build..."
-  apt-get update && apt-get install -y live-build debootstrap
+  apt-get update && apt-get install -y live-build debootstrap xorriso squashfs-tools
 fi
 
 BUILD_DIR="build"
+rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"
 cd "$BUILD_DIR"
 

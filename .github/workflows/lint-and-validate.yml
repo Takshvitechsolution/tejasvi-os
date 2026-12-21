@@ -28,12 +28,11 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y live-build debootstrap
+          sudo apt-get install -y live-build debootstrap genisoimage xorriso squashfs-tools
       - name: Build ISO
         run: |
           sudo chmod +x scripts/*.sh scripts/tejasvi-ctl
-          cd scripts
-          sudo ./build-iso.sh
+          sudo ./scripts/build-iso.sh
       - name: Upload ISO Artifact
         uses: actions/upload-artifact@v4
         with:
