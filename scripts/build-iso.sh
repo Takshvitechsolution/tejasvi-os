@@ -2,6 +2,7 @@
 set -euo pipefail
 
 echo "[+] Initializing Tejasvi OS ISO Build Pipeline..."
+set -x
 
 # Check root privileges
 if [ "${EUID:-$(id -u)}" -ne 0 ]; then
@@ -9,10 +10,14 @@ if [ "${EUID:-$(id -u)}" -ne 0 ]; then
   exit 1
 fi
 
-# Ensure live-build is installed
+# Ensure live-build and dependencies are installed
 if ! command -v lb &>/dev/null; then
-  echo "[*] Installing live-build..."
-  apt-get update && apt-get install -y live-build debootstrap xorriso squashfs-tools
+  echo "[*] Installing live-build and dependencies..."
+  apt-get update -qq
+  apt-get install -y -qq \
+    live-build debootstrap xorriso squashfs-tools \
+    genisoimage dpkg-dev fakeroot debhelper \
+    isolinux syslinux grub-pc-bin grub-efi-amd64-bin mtools
 fi
 
 BUILD_DIR="build"
@@ -20,17 +25,28 @@ rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"
 cd "$BUILD_DIR"
 
-# Configure live-build
+# Configure live-build for Debian Bookworm
+echo "[*] Configuring live-build..."
 lb config \
   --distribution bookworm \
   --architectures amd64 \
+  --linux-flavours amd64 \
   --binary-images iso \
   --debian-installer false \
-  --archive-areas "main contrib non-free-firmware"
+  --archive-areas "main contrib non-free-firmware" \
+  --mirror-bootstrap "http://deb.debian.org/debian/" \
+  --mirror-chroot "http://deb.debian.org/debian/" \
+  --mirror-chroot-security "http://security.debian.org/debian-security" \
+  --mirror-binary "http://deb.debian.org/debian/" \
+  --mirror-binary-security "http://security.debian.org/debian-security"
 
 # Inject package lists
 mkdir -p config/package-lists
-cat ../config/packages/base.list ../config/packages/desktop.list ../config/packages/compat-windows.list ../config/packages/server.list > config/package-lists/tejasvi.list.chroot
+cat ../config/packages/base.list \
+    ../config/packages/desktop.list \
+    ../config/packages/compat-windows.list \
+    ../config/packages/server.list \
+    > config/package-lists/tejasvi.list.chroot
 
 # Inject hooks and configs
 mkdir -p config/includes.chroot/etc/sysctl.d
@@ -50,7 +66,7 @@ mkdir -p config/includes.chroot/etc/systemd/system/multi-user.target.wants
 ln -sf /etc/systemd/system/vm-detect.service config/includes.chroot/etc/systemd/system/multi-user.target.wants/vm-detect.service
 
 # Build ISO
-echo "[*] Building ISO with live-build..."
+echo "[*] Building ISO with live-build (this may take 10-20 minutes)..."
 lb build
 
 echo "[+] Build complete! ISO generated successfully."
