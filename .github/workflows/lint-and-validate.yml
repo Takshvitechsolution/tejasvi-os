@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main, master ]
 
+permissions:
+  contents: read
+
 jobs:
   shellcheck:
     name: Shellcheck
@@ -44,4 +47,5 @@ jobs:
         with:
           name: tejasvi-os-iso
           path: build/*.iso
+          if-no-files-found: warn
           retention-days: 7
