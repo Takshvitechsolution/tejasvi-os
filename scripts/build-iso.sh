@@ -52,7 +52,7 @@ cat ../config/packages/base.list \
 mkdir -p config/includes.chroot/etc/sysctl.d
 cp ../config/kernel/hardening.sysctl.conf config/includes.chroot/etc/sysctl.d/99-hardening.conf
 
-mkdir -p config/includes.chroot/etc/nftables.conf
+mkdir -p config/includes.chroot/etc
 cp ../config/firewall/nftables.conf config/includes.chroot/etc/nftables.conf
 
 mkdir -p config/includes.chroot/usr/local/bin
