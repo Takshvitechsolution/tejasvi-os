@@ -9,10 +9,15 @@ case "$cmd" in
     if [ "${EUID:-$(id -u)}" -ne 0 ]; then
       echo "[-] Error: Must be run as root." >&2
       exit 1
-    }
+    fi
     apt-get update
-    xargs -a /etc/tejasvi/server.list apt-get install -y || true
-    systemctl enable --now nftables ssh nginx fail2ban podman
+    LIST_PATH="/etc/tejasvi/server.list"
+    [ ! -f "$LIST_PATH" ] && LIST_PATH="$(dirname "$0")/../config/packages/server.list"
+    
+    if [ -f "$LIST_PATH" ]; then
+      xargs -a "$LIST_PATH" apt-get install -y || true
+    fi
+    systemctl enable --now nftables ssh nginx fail2ban podman || true
     echo "[+] Server mode enabled successfully."
     ;;
   enable-compat)
@@ -29,10 +34,38 @@ case "$cmd" in
     if [ "${EUID:-$(id -u)}" -ne 0 ]; then
       echo "[-] Error: Must be run as root." >&2
       exit 1
-    }
+    fi
     sysctl --system
-    nft -f /etc/nftables.conf
+    if [ -f /etc/nftables.conf ]; then
+      nft -f /etc/nftables.conf
+    else
+      echo "[-] nftables config not found at /etc/nftables.conf"
+    fi
     echo "[+] Hardening applied."
+    ;;
+  update)
+    echo "[*] Updating Tejasvi OS..."
+    if [ "${EUID:-$(id -u)}" -ne 0 ]; then
+      echo "[-] Error: Must be run as root." >&2
+      exit 1
+    fi
+    apt-get update && apt-get upgrade -y
+    echo "[+] System updated."
+    ;;
+  install-drivers)
+    echo "[*] Detecting hardware and installing drivers..."
+    if [ "${EUID:-$(id -u)}" -ne 0 ]; then
+      echo "[-] Error: Must be run as root." >&2
+      exit 1
+    fi
+    apt-get update
+    apt-get install -y firmware-linux firmware-linux-nonfree firmware-realtek firmware-iwlwifi || true
+    
+    if command -v lspci &>/dev/null && lspci | grep -qi nvidia; then
+      echo "[*] Nvidia GPU detected. Installing drivers..."
+      apt-get install -y nvidia-driver || true
+    fi
+    echo "[+] Drivers installed."
     ;;
   status)
     echo "=== Tejasvi OS Status ==="
@@ -47,10 +80,14 @@ case "$cmd" in
       echo "Desktop / Client Mode"
     fi
     echo "Security / Firewall Status:"
-    nft list ruleset | head -n 10 || echo "nftables inactive"
+    if command -v nft &>/dev/null; then
+      nft list ruleset | head -n 10 || echo "nftables inactive"
+    else
+      echo "nftables not installed"
+    fi
     ;;
   *)
-    echo "Usage: tejasvi-ctl {enable-server|enable-compat|harden|status}" >&2
+    echo "Usage: tejasvi-ctl {enable-server|enable-compat|harden|update|install-drivers|status}" >&2
     exit 1
     ;;
 esac
