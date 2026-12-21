@@ -1,0 +1,5 @@
+podman
+openssh-server
+nginx
+fail2ban
+ufw

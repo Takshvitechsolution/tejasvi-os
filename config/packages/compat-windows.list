@@ -1,0 +1,6 @@
+wine-staging
+wine64
+dxvk
+vkd3d
+binfmt-support
+qemu-user-static

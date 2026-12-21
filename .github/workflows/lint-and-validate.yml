@@ -1,0 +1,41 @@
+name: Lint and Validate Scripts
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  shellcheck:
+    name: Shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run ShellCheck
+        uses: ludeeus/action-shellcheck@2.0.0
+        env:
+          SHELLCHECK_OPTS: "-e SC2086,SC1091"
+        with:
+          ignore_names: "*.list"
+
+  cloud-iso-build:
+    name: Cloud ISO Build
+    needs: shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap
+      - name: Build ISO
+        run: |
+          sudo chmod +x scripts/*.sh scripts/tejasvi-ctl
+          cd scripts
+          sudo ./build-iso.sh
+      - name: Upload ISO Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tejasvi-os-iso
+          path: build/*.iso

@@ -1,0 +1,15 @@
+[Unit]
+Description=Tejasvi OS VM Guest Agents Auto-Enabler
+ConditionVirtualization=any
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'if systemd-detect-virt -q; then \
+    if systemctl list-unit-files | grep -q qemu-guest-agent; then systemctl enable --now qemu-guest-agent; fi; \
+    if systemctl list-unit-files | grep -q open-vm-tools; then systemctl enable --now open-vm-tools; fi; \
+    if systemctl list-unit-files | grep -q virtualbox-guest-utils; then systemctl enable --now virtualbox-guest-utils; fi; \
+fi'
+
+[Install]
+WantedBy=multi-user.target
