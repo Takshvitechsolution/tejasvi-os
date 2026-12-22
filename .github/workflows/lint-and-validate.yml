@@ -29,6 +29,9 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Free Disk Space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /etc/ssl/dummypem 2>/dev/null || true
       - name: Install Build Dependencies
         run: |
           sudo apt-get update -qq
