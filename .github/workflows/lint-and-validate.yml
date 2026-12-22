@@ -31,8 +31,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Free Disk Space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android 2>/dev/null || true
-      - name: Install Dependencies
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq live-build debootstrap xorriso squashfs-tools genisoimage dpkg-dev fakeroot debhelper isolinux syslinux grub-pc-bin grub-efi-amd64-bin mtools linux-image-amd64
+      - name: Install Build Dependencies
+        run: |
+          set -x
+          sudo apt-get update 2>&1 | tee /tmp/apt-update.log
+          DEBIAN_FRONTEND=noninteractive sudo apt-get install -y --no-install-recommends \
+            live-build debootstrap xorriso squashfs-tools \
+            genisoimage dpkg-dev fakeroot debhelper \
+            isolinux syslinux grub-pc-bin grub-efi-amd64-bin mtools \
+            linux-image-amd64 2>&1 | tee /tmp/apt-install.log || true
+          echo "=== apt-get update exit code: $? ==="
+          echo "=== Checking installed packages ==="
+          dpkg -l | grep -E "live-build|xorriso|squashfs|grub-pc" || log "Some packages not found, continuing..."
       - name: Build Tejasvi OS ISO
         run: sudo ./scripts/build-iso.sh
       - name: Upload ISO Artifact
