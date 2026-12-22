@@ -3,6 +3,7 @@ name: Lint and Validate Scripts
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
@@ -28,6 +29,8 @@ jobs:
     needs: shellcheck
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
 
@@ -55,6 +58,61 @@ jobs:
       - name: Verify ISO Output
         run: ls -lh build/*.iso
 
+      - name: Publish GitHub Release
+        if: success() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ISO_SRC="$(find build -maxdepth 1 -name '*.iso' -type f | head -n 1)"
+          if [ -z "${ISO_SRC}" ]; then
+            echo "No ISO found to publish." >&2
+            exit 1
+          fi
+          RELEASE_ISO="build/tejasvi-os-amd64.iso"
+          if [ "${ISO_SRC}" != "${RELEASE_ISO}" ]; then
+            mv -f "${ISO_SRC}" "${RELEASE_ISO}"
+          fi
+          (cd build && sha256sum tejasvi-os-amd64.iso > SHA256SUMS.txt)
+          ls -lh "${RELEASE_ISO}" build/SHA256SUMS.txt
+
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            TITLE="Tejasvi OS ${TAG}"
+            PRERELEASE_FLAG=""
+          else
+            TAG="latest"
+            TITLE="Tejasvi OS (Latest Build)"
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          NOTES="Automated Debian 12 (Bookworm) build from commit \`${GITHUB_SHA}\`.
+
+          ### Downloads
+          - **ISO:** \`tejasvi-os-amd64.iso\`
+          - **Checksum:** \`SHA256SUMS.txt\`
+          - **Build Log:** \`build.log\`
+
+          Verify integrity after downloading:
+          \`\`\`bash
+          sha256sum -c SHA256SUMS.txt
+          \`\`\`"
+
+          # shellcheck disable=SC2086
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${RELEASE_ISO}" build/SHA256SUMS.txt build/build.log --clobber
+            gh release edit "${TAG}" --title "${TITLE}" --notes "${NOTES}"
+          else
+            gh release create "${TAG}" "${RELEASE_ISO}" build/SHA256SUMS.txt build/build.log \
+              --title "${TITLE}" \
+              --notes "${NOTES}" \
+              --target "${GITHUB_SHA}" \
+              ${PRERELEASE_FLAG}
+          fi
+
+          echo "Release URL: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+          echo "Direct ISO URL: https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/tejasvi-os-amd64.iso"
+
       - name: Upload ISO Artifact
         if: always()
         uses: actions/upload-artifact@v6
@@ -62,6 +120,7 @@ jobs:
           name: tejasvi-os-iso
           path: |
             build/*.iso
+            build/SHA256SUMS.txt
             build/build.log
           if-no-files-found: warn
           retention-days: 7

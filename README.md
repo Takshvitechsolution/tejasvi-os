@@ -13,7 +13,7 @@ Tejasvi OS is designed for performance, security, and versatility. It serves as 
 - **Encrypted by Design**: Integrated support for LUKS2 and Btrfs subvolumes.
 
 ### 🧩 Modular Modes
-- **Client Mode**: Minimal Wayland-based UI (Labwc/LXQt) for maximum speed.
+- **Client Mode**: Minimal Wayland-based UI (Sway/LXQt core) for maximum speed.
 - **Server Mode**: Out-of-the-box support for Podman, Nginx, and Fail2Ban.
 - **Compatibility Layer**: Seamlessly run Windows (`.exe`) via Wine/DXVK and macOS apps via Darling.
 
@@ -30,7 +30,9 @@ You can build the ISO locally using a Debian-based host:
 ```bash
 make build
 ```
-Or download the latest build from the **GitHub Actions** artifacts.
+Or download the latest pre-built ISO directly (no sign-in required):
+- **Direct ISO:** https://github.com/Takshvitechsolution/tejasvi-os/releases/download/latest/tejasvi-os-amd64.iso
+- **All Releases (with SHA-256 checksum & build log):** https://github.com/Takshvitechsolution/tejasvi-os/releases
 
 ### 2. Test in a VM
 Run the built ISO in QEMU with VirtIO acceleration:
