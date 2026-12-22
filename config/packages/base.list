@@ -1,12 +1,18 @@
 # Tejasvi OS Base System Packages
-# Minimal Debian LTS + Btrfs + LUKS2 + VirtIO + Nftables
+# Minimal Debian Bookworm LTS + Btrfs + LUKS2 + nftables
+# Note: VirtIO drivers are built directly into linux-image-amd64
 
 linux-image-amd64
 live-boot
 live-config
+live-config-systemd
+systemd
+systemd-sysv
 btrfs-progs
 cryptsetup
-virtio-drivers
-systemd
 nftables
 dbus
+sudo
+iproute2
+curl
+ca-certificates

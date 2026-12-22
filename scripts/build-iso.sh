@@ -1,47 +1,70 @@
 #!/usr/bin/env bash
-# Tejasvi OS - Minimal Live-Build ISO Generator
-# Simplified for CI compatibility - only essential flags
+###############################################################################
+# Tejasvi OS - Automated Live-Build ISO Generator
+# Targets Debian 12 (Bookworm) amd64 hybrid ISO (BIOS + UEFI)
+###############################################################################
 set -euo pipefail
 
-DISTRO="bookworm"
-ARCH="amd64"
-BUILD_DIR="build"
-LOG_FILE="/tmp/tejasvi-build.log"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+DISTRO="${TEJASVI_DISTRO:-bookworm}"
+ARCH="${TEJASVI_ARCH:-amd64}"
+BUILD_DIR="${REPO_ROOT}/build"
+LOG_FILE="${BUILD_DIR}/build.log"
 
-log()  { echo "[+] $*" | tee -a "$LOG_FILE"; }
-err()  { echo "[-] ERROR: $*" | tee -a "$LOG_FILE" >&2; }
-die()  { err "$*"; exit 1; }
+log() { echo "[+] $*"; }
+err() { echo "[-] ERROR: $*" >&2; }
+die() { err "$*"; exit 1; }
 
-if [ "${EUID:-$(id -u)}" -ne 0 ]; then die "This script must be run as root (sudo)."; fi
-
-log "Ensuring live-build and dependencies are installed..."
-
-if ! command -v lb &>/dev/null; then
-  log "Installing live-build..."
-  apt-get update -qq
-  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-    live-build debootstrap xorriso squashfs-tools \
-    genisoimage dpkg-dev fakeroot debhelper \
-    isolinux syslinux grub-pc-bin grub-efi-amd64-bin mtools \
-    linux-image-amd64 dos2unix \
-    || die "Failed to install build dependencies"
+if [ "${EUID:-$(id -u)}" -ne 0 ]; then
+  die "This script must be run as root (sudo)."
 fi
 
-log "Preparing build directory..."
-rm -rf "$BUILD_DIR"
-mkdir -p "$BUILD_DIR"
-cd "$BUILD_DIR" || die "Cannot cd to $BUILD_DIR"
+# Ensure live-build toolchain is installed (Debian host/container package list)
+if ! command -v lb &>/dev/null; then
+  log "Installing live-build toolchain..."
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    live-build \
+    debootstrap \
+    debian-archive-keyring \
+    xorriso \
+    squashfs-tools \
+    genisoimage \
+    isolinux \
+    syslinux \
+    syslinux-common \
+    grub-pc-bin \
+    grub-efi-amd64-bin \
+    dosfstools \
+    mtools \
+    rsync \
+    dos2unix \
+    cpio \
+    kmod \
+    ca-certificates \
+    curl
+fi
 
-lb clean --purge 2>/dev/null || true
+log "Preparing clean build directory at ${BUILD_DIR}..."
+rm -rf "${BUILD_DIR}"
+mkdir -p "${BUILD_DIR}"
+cd "${BUILD_DIR}"
 
-log "Converting config files..."
-find ../config -type f \( -name "*.conf" -o -name "*.list" -o -name "*.service" \) \
-  -exec dos2unix -q {} \; 2>/dev/null || true
+# Normalize line endings on staged configs inside build directory only
+stage_unix_file() {
+  local src="$1"
+  local dst="$2"
+  mkdir -p "$(dirname "${dst}")"
+  tr -d '\r' < "${src}" > "${dst}"
+}
 
-log "Configuring live-build..."
+log "Configuring live-build for Debian ${DISTRO} (${ARCH})..."
 lb config \
-  --distribution "$DISTRO" \
-  --architectures "$ARCH" \
+  --mode debian \
+  --distribution "${DISTRO}" \
+  --architectures "${ARCH}" \
+  --linux-flavours "${ARCH}" \
   --binary-images iso-hybrid \
   --debian-installer false \
   --archive-areas "main contrib non-free non-free-firmware" \
@@ -50,45 +73,50 @@ lb config \
   --mirror-chroot-security "http://security.debian.org/debian-security" \
   --mirror-binary "http://deb.debian.org/debian/" \
   --mirror-binary-security "http://security.debian.org/debian-security" \
-  || die "lb config failed"
+  --bootappend-live "boot=live components quiet splash"
 
-log "Injecting package lists..."
+log "Injecting base + desktop package lists..."
 mkdir -p config/package-lists
-for pkg_file in \
-  ../config/packages/base.list \
-  ../config/packages/desktop.list \
-  ../config/packages/compat-windows.list \
-  ../config/packages/server.list; do
-  [ -f "$pkg_file" ] || log "WARNING: $pkg_file not found"
+{
+  tr -d '\r' < "${REPO_ROOT}/config/packages/base.list"
+  echo ""
+  tr -d '\r' < "${REPO_ROOT}/config/packages/desktop.list"
+} > config/package-lists/tejasvi.list.chroot
+
+log "Staging modular package lists in /etc/tejasvi/..."
+for list_file in "${REPO_ROOT}"/config/packages/*.list; do
+  [ -f "${list_file}" ] || continue
+  stage_unix_file "${list_file}" "config/includes.chroot/etc/tejasvi/$(basename "${list_file}")"
 done
 
-cat ../config/packages/base.list \
-    ../config/packages/desktop.list \
-    ../config/packages/compat-windows.list \
-    ../config/packages/server.list \
-    > config/package-lists/tejasvi.list.chroot \
-    || die "Failed to create package list"
+log "Injecting hardening, firewall, CLI tools, and VM auto-detection unit..."
+stage_unix_file "${REPO_ROOT}/config/kernel/hardening.sysctl.conf" \
+  "config/includes.chroot/etc/sysctl.d/99-hardening.conf"
 
-log "Injecting configs..."
-mkdir -p config/includes.chroot/etc/sysctl.d
-cp ../config/kernel/hardening.sysctl.conf config/includes.chroot/etc/sysctl.d/99-hardening.conf \
-  || log "WARNING: hardening.sysctl.conf skip"
+stage_unix_file "${REPO_ROOT}/config/firewall/nftables.conf" \
+  "config/includes.chroot/etc/nftables.conf"
 
-mkdir -p config/includes.chroot/etc
-cp ../config/firewall/nftables.conf config/includes.chroot/etc/nftables.conf \
-  || log "WARNING: nftables.conf skip"
+stage_unix_file "${REPO_ROOT}/scripts/tejasvi-ctl" \
+  "config/includes.chroot/usr/local/bin/tejasvi-ctl"
+chmod 0755 "config/includes.chroot/usr/local/bin/tejasvi-ctl"
 
-mkdir -p config/includes.chroot/usr/local/bin
-cp ../scripts/tejasvi-ctl config/includes.chroot/usr/local/bin/tejasvi-ctl
-chmod +x config/includes.chroot/usr/local/bin/tejasvi-ctl
+stage_unix_file "${REPO_ROOT}/scripts/setup-compat.sh" \
+  "config/includes.chroot/usr/local/bin/setup-compat.sh"
+chmod 0755 "config/includes.chroot/usr/local/bin/setup-compat.sh"
 
-mkdir -p config/includes.chroot/etc/systemd/system
-cp ../config/vm/vm-detect.service config/includes.chroot/etc/systemd/system/vm-detect.service
+stage_unix_file "${REPO_ROOT}/config/vm/vm-detect.service" \
+  "config/includes.chroot/etc/systemd/system/vm-detect.service"
+mkdir -p "config/includes.chroot/etc/systemd/system/multi-user.target.wants"
+ln -sf /etc/systemd/system/vm-detect.service \
+  "config/includes.chroot/etc/systemd/system/multi-user.target.wants/vm-detect.service"
 
-log "Building ISO..."
-lb build 2>&1 | tee "$LOG_FILE" || die "lb build failed"
+log "Building Tejasvi OS ISO (logging to ${LOG_FILE})..."
+lb build 2>&1 | tee "${LOG_FILE}"
 
-ISO_FILE=$(find . -name "*.iso" -type f 2>/dev/null | head -n 1 || true)
-[ -z "$ISO_FILE" ] && die "No ISO found!"
+ISO_FILE="$(find "${BUILD_DIR}" -maxdepth 1 -name '*.iso' -type f | head -n 1 || true)"
+if [ -z "${ISO_FILE}" ]; then
+  die "lb build finished, but no .iso image was found in ${BUILD_DIR}"
+fi
 
-log "Build complete! ISO: $ISO_FILE"
+log "Build complete: ${ISO_FILE}"
+ls -lh "${ISO_FILE}"

@@ -1,8 +1,9 @@
 # Tejasvi OS Desktop Packages
-# Lightweight Wayland (Labwc/LXQt) UI Stack
+# Lightweight Wayland (Sway/wlroots + LXQt core) UI Stack for Debian Bookworm
+# Note: labwc is only packaged in Debian 13 (Trixie)+, so Bookworm uses sway.
 
-labwc
-lxqt
+sway
+lxqt-core
 wayland-protocols
 xwayland
 firefox-esr

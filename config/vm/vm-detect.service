@@ -1,6 +1,6 @@
 [Unit]
 Description=Tejasvi OS VM Guest Agents Auto-Enabler
-ConditionVirtualization=kvm
+ConditionVirtualization=vm
 After=network.target local-fs.target
 Before=multi-user.target
 
@@ -8,16 +8,12 @@ Before=multi-user.target
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/bin/sh -c '\
-    if systemd-detect-virt -q; then \
-        if systemctl list-unit-files 2>/dev/null | grep -q qemu-guest-agent; then \
-            systemctl enable --now qemu-guest-agent || true; \
-        fi; \
-        if systemctl list-unit-files 2>/dev/null | grep -q open-vm-tools; then \
-            systemctl enable --now open-vm-tools || true; \
-        fi; \
-        if systemctl list-unit-files 2>/dev/null | grep -q virtualbox-guest-utils; then \
-            systemctl enable --now virtualbox-guest-utils || true; \
-        fi; \
+    if systemd-detect-virt --vm -q; then \
+        for svc in qemu-guest-agent open-vm-tools virtualbox-guest-utils; do \
+            if systemctl list-unit-files "$svc.service" >/dev/null 2>&1; then \
+                systemctl enable --now "$svc.service" || true; \
+            fi; \
+        done; \
     fi'
 
 [Install]
