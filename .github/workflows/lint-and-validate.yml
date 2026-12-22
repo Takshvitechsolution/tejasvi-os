@@ -30,20 +30,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Free Disk Space
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /etc/ssl/dummypem 2>/dev/null || true
-      - name: Install Build Dependencies
-        run: |
-          sudo apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive sudo apt-get install -y -qq \
-            live-build debootstrap xorriso squashfs-tools \
-            genisoimage dpkg-dev fakeroot debhelper \
-            isolinux syslinux grub-pc-bin grub-efi-amd64-bin mtools \
-            linux-image-amd64
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android 2>/dev/null || true
+      - name: Install Dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq live-build debootstrap xorriso squashfs-tools genisoimage dpkg-dev fakeroot debhelper isolinux syslinux grub-pc-bin grub-efi-amd64-bin mtools linux-image-amd64
       - name: Build Tejasvi OS ISO
-        run: |
-          sudo chmod +x scripts/*.sh scripts/tejasvi-ctl
-          sudo ./scripts/build-iso.sh
+        run: sudo ./scripts/build-iso.sh
       - name: Upload ISO Artifact
         if: always()
         uses: actions/upload-artifact@v4
