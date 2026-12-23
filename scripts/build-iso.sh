@@ -84,7 +84,7 @@ lb config \
   --iso-application "Tejasvi OS" \
   --iso-publisher "Tejasvi OS" \
   --iso-volume "TEJASVI_OS" \
-  --bootappend-live "boot=live components quiet splash hostname=tejasvi-os username=user user-fullname=\"Tejasvi User\""
+  --bootappend-live "boot=live components quiet splash hostname=tejasvi-os username=user user-fullname=Tejasvi"
 
 log "Injecting base + full GUI desktop package lists..."
 mkdir -p config/package-lists
