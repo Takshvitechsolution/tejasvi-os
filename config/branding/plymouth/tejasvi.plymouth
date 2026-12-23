@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Tejasvi OS
+Description=Tejasvi OS Gold & Obsidian Boot Splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/tejasvi
+ScriptFile=/usr/share/plymouth/themes/tejasvi/tejasvi.script

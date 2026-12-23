@@ -13,8 +13,10 @@ Tejasvi OS is designed for performance, security, and versatility. It serves as 
 - **Encrypted by Design**: Integrated support for LUKS2 and Btrfs subvolumes.
 
 ### 🧩 Modular Modes
-- **Client Mode**: Minimal Wayland-based UI (Sway/LXQt core) for maximum speed.
-- **Server Mode**: Out-of-the-box support for Podman, Nginx, and Fail2Ban.
+- **Client Mode (Default)**: Full GUI, user-friendly LXQt desktop (`lightdm` + `openbox` + `picom`, Arc-Dark + Papirus-Dark icons) with **Tejasvi OS** branding across BIOS/UEFI boot menus, Plymouth boot splash, login screen, desktop wallpaper, and OS identity (`/etc/os-release`).
+- **Pre-installed Versatile App Suite**: Firefox ESR, Thunderbird, LibreOffice, VLC, MPV, Evince, Engrampa, Kitty, GParted, GNOME Disks, CUPS printing, Podman, Build-Essential, Python 3, Node.js/npm, and NetworkManager.
+- **VMware Ready**: Includes `open-vm-tools` and `open-vm-tools-desktop` out of the box (auto-resize display, clipboard sharing, shared folders) plus `qemu-guest-agent`.
+- **Server Mode**: Out-of-the-box support for Podman, Nginx, and Fail2Ban via `tejasvi-ctl enable-server`.
 - **Compatibility Layer**: Seamlessly run Windows (`.exe`) via Wine/DXVK and macOS apps via Darling.
 
 ### ☁️ Cloud & VM Optimized

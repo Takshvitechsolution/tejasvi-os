@@ -1,0 +1,11 @@
+NAME="Tejasvi OS"
+ID=tejasvi
+ID_LIKE=debian
+VERSION="1.0 (Tejasvi)"
+VERSION_ID="1.0"
+VERSION_CODENAME=tejasvi
+PRETTY_NAME="Tejasvi OS 1.0"
+HOME_URL="https://github.com/Takshvitechsolution/tejasvi-os"
+SUPPORT_URL="https://github.com/Takshvitechsolution/tejasvi-os/issues"
+BUG_REPORT_URL="https://github.com/Takshvitechsolution/tejasvi-os/issues"
+LOGO=tejasvi-logo

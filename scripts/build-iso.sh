@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 ###############################################################################
 # Tejasvi OS - Automated Live-Build ISO Generator
-# Targets Debian 12 (Bookworm) amd64 hybrid ISO (BIOS + UEFI)
+# Targets Debian 12 (Bookworm) base -> fully branded Tejasvi OS 1.0 hybrid ISO
 ###############################################################################
 set -euo pipefail
 
@@ -11,6 +11,7 @@ DISTRO="${TEJASVI_DISTRO:-bookworm}"
 ARCH="${TEJASVI_ARCH:-amd64}"
 BUILD_DIR="${REPO_ROOT}/build"
 LOG_FILE="${BUILD_DIR}/build.log"
+BRAND_DIR="${REPO_ROOT}/config/branding"
 
 log() { echo "[+] $*"; }
 err() { echo "[-] ERROR: $*" >&2; }
@@ -51,7 +52,7 @@ rm -rf "${BUILD_DIR}"
 mkdir -p "${BUILD_DIR}"
 cd "${BUILD_DIR}"
 
-# Normalize line endings on staged configs inside build directory only
+# Normalize line endings on staged text configs inside build directory only
 stage_unix_file() {
   local src="$1"
   local dst="$2"
@@ -59,7 +60,14 @@ stage_unix_file() {
   tr -d '\r' < "${src}" > "${dst}"
 }
 
-log "Configuring live-build for Debian ${DISTRO} (${ARCH})..."
+copy_binary_file() {
+  local src="$1"
+  local dst="$2"
+  mkdir -p "$(dirname "${dst}")"
+  cp -f "${src}" "${dst}"
+}
+
+log "Configuring live-build for Tejasvi OS 1.0 (${DISTRO}/${ARCH})..."
 lb config \
   --mode debian \
   --distribution "${DISTRO}" \
@@ -73,9 +81,12 @@ lb config \
   --mirror-chroot-security "http://security.debian.org/debian-security" \
   --mirror-binary "http://deb.debian.org/debian/" \
   --mirror-binary-security "http://security.debian.org/debian-security" \
-  --bootappend-live "boot=live components quiet splash"
+  --iso-application "Tejasvi OS" \
+  --iso-publisher "Tejasvi OS" \
+  --iso-volume "TEJASVI_OS" \
+  --bootappend-live "boot=live components quiet splash hostname=tejasvi-os username=user user-fullname=\"Tejasvi User\""
 
-log "Injecting base + desktop package lists..."
+log "Injecting base + full GUI desktop package lists..."
 mkdir -p config/package-lists
 {
   tr -d '\r' < "${REPO_ROOT}/config/packages/base.list"
@@ -109,6 +120,100 @@ stage_unix_file "${REPO_ROOT}/config/vm/vm-detect.service" \
 mkdir -p "config/includes.chroot/etc/systemd/system/multi-user.target.wants"
 ln -sf /etc/systemd/system/vm-detect.service \
   "config/includes.chroot/etc/systemd/system/multi-user.target.wants/vm-detect.service"
+
+log "Injecting Tejasvi OS branding, logo, Plymouth theme, LightDM & LXQt config..."
+# OS identity files
+stage_unix_file "${BRAND_DIR}/os-release" "config/includes.chroot/etc/os-release"
+stage_unix_file "${BRAND_DIR}/lsb-release" "config/includes.chroot/etc/lsb-release"
+printf "Tejasvi OS 1.0 \\n \\l\n\n" > "config/includes.chroot/etc/issue"
+printf "Tejasvi OS 1.0\n" > "config/includes.chroot/etc/issue.net"
+printf "tejasvi-os\n" > "config/includes.chroot/etc/hostname"
+printf "Welcome to Tejasvi OS 1.0 — Versatile, Secure, Fast.\nRun 'tejasvi-ctl status' for system info.\n" > "config/includes.chroot/etc/motd"
+
+# Wallpaper & icons
+copy_binary_file "${BRAND_DIR}/wallpaper.png" "config/includes.chroot/usr/share/backgrounds/tejasvi/wallpaper.png"
+copy_binary_file "${BRAND_DIR}/tejasvi-icon.png" "config/includes.chroot/usr/share/pixmaps/tejasvi-icon.png"
+copy_binary_file "${BRAND_DIR}/tejasvi-logo-512.png" "config/includes.chroot/usr/share/pixmaps/tejasvi-logo.png"
+
+# Plymouth custom boot splash theme
+stage_unix_file "${BRAND_DIR}/plymouth/tejasvi.plymouth" "config/includes.chroot/usr/share/plymouth/themes/tejasvi/tejasvi.plymouth"
+stage_unix_file "${BRAND_DIR}/plymouth/tejasvi.script" "config/includes.chroot/usr/share/plymouth/themes/tejasvi/tejasvi.script"
+copy_binary_file "${BRAND_DIR}/plymouth-logo.png" "config/includes.chroot/usr/share/plymouth/themes/tejasvi/logo.png"
+copy_binary_file "${BRAND_DIR}/plymouth/progress_box.png" "config/includes.chroot/usr/share/plymouth/themes/tejasvi/progress_box.png"
+copy_binary_file "${BRAND_DIR}/plymouth/progress_bar.png" "config/includes.chroot/usr/share/plymouth/themes/tejasvi/progress_bar.png"
+
+# LightDM login screen & session
+stage_unix_file "${BRAND_DIR}/tejasvi-session.desktop" "config/includes.chroot/usr/share/xsessions/tejasvi-session.desktop"
+stage_unix_file "${BRAND_DIR}/lightdm-gtk-greeter.conf" "config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf"
+stage_unix_file "${BRAND_DIR}/50-tejasvi.conf" "config/includes.chroot/etc/lightdm/lightdm.conf.d/50-tejasvi.conf"
+
+# Default LXQt desktop wallpaper & icons for new/live users
+stage_unix_file "${BRAND_DIR}/lxqt-desktop-settings.conf" "config/includes.chroot/etc/skel/.config/pcmanfm-qt/lxqt/settings.conf"
+
+# Chroot hook to lock in Tejasvi OS branding & activate Plymouth theme
+mkdir -p config/hooks/normal
+cat > config/hooks/normal/99-tejasvi-branding.hook.chroot <<'EOF'
+#!/bin/sh
+set -e
+
+# Force Tejasvi OS identity in /usr/lib/os-release as well (overrides base-files)
+if [ -f /etc/os-release ]; then
+  cp -f /etc/os-release /usr/lib/os-release
+fi
+
+# Remove default Debian desktop base branding symlinks if present
+if [ -f /usr/share/backgrounds/tejasvi/wallpaper.png ]; then
+  mkdir -p /usr/share/desktop-base/active-theme/wallpaper/contents/images
+  cp -f /usr/share/backgrounds/tejasvi/wallpaper.png /usr/share/desktop-base/active-theme/wallpaper/contents/images/1920x1080.png || true
+fi
+
+# Activate custom Tejasvi OS Plymouth boot splash theme and rebuild initramfs
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+  plymouth-set-default-theme -R tejasvi || true
+fi
+
+# Enable LightDM graphical login manager and VMware guest tools
+systemctl enable lightdm.service 2>/dev/null || true
+systemctl enable open-vm-tools.service 2>/dev/null || true
+systemctl enable NetworkManager.service 2>/dev/null || true
+EOF
+chmod 0755 config/hooks/normal/99-tejasvi-branding.hook.chroot
+
+# Override ISOLINUX & GRUB bootloader themes and remove all "Debian" text
+log "Customizing BIOS (ISOLINUX) and UEFI (GRUB) boot menus for Tejasvi OS..."
+if [ -d /usr/share/live/build/bootloaders ]; then
+  mkdir -p config/bootloaders
+  cp -a /usr/share/live/build/bootloaders/isolinux config/bootloaders/isolinux 2>/dev/null || true
+  cp -a /usr/share/live/build/bootloaders/grub-pc config/bootloaders/grub-pc 2>/dev/null || true
+
+  if [ -d config/bootloaders/isolinux ]; then
+    rm -f config/bootloaders/isolinux/splash.svg config/bootloaders/isolinux/splash.png
+    cp -f "${BRAND_DIR}/splash-isolinux.png" config/bootloaders/isolinux/splash.png
+    find config/bootloaders/isolinux -type f \( -name "*.cfg" -o -name "*.txt" \) -exec \
+      sed -i \
+        -e 's/Debian GNU\/Linux/Tejasvi OS/g' \
+        -e 's/Debian Live/Tejasvi OS Live/g' \
+        -e 's/Debian 12/Tejasvi OS 1.0/g' \
+        -e 's/Live system/Tejasvi OS Live/g' \
+        -e 's/Debian/Tejasvi OS/g' {} +
+  fi
+
+  for grub_dir in config/bootloaders/grub-pc config/bootloaders/grub-efi; do
+    [ -d /usr/share/live/build/bootloaders/"$(basename "${grub_dir}")" ] && [ ! -d "${grub_dir}" ] && \
+      cp -a /usr/share/live/build/bootloaders/"$(basename "${grub_dir}")" "${grub_dir}" 2>/dev/null || true
+    if [ -d "${grub_dir}" ]; then
+      rm -f "${grub_dir}/splash.svg" "${grub_dir}/splash.png"
+      cp -f "${BRAND_DIR}/grub-bg.png" "${grub_dir}/splash.png"
+      find "${grub_dir}" -type f -name "*.cfg" -exec \
+        sed -i \
+          -e 's/Debian GNU\/Linux/Tejasvi OS/g' \
+          -e 's/Debian Live/Tejasvi OS Live/g' \
+          -e 's/Debian 12/Tejasvi OS 1.0/g' \
+          -e 's/Live system/Tejasvi OS Live/g' \
+          -e 's/Debian/Tejasvi OS/g' {} +
+    fi
+  done
+fi
 
 log "Building Tejasvi OS ISO (logging to ${LOG_FILE})..."
 lb build 2>&1 | tee "${LOG_FILE}"

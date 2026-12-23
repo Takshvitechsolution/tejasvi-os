@@ -1,0 +1,7 @@
+[Desktop Entry]
+Encoding=UTF-8
+Name=Tejasvi OS
+Comment=Tejasvi Operating System Session
+Exec=startlxqt
+Type=Application
+DesktopNames=LXQt

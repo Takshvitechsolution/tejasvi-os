@@ -1,14 +1,71 @@
-# Tejasvi OS Desktop Packages
-# Lightweight Wayland (Sway/wlroots + LXQt core) UI Stack for Debian Bookworm
-# Note: labwc is only packaged in Debian 13 (Trixie)+, so Bookworm uses sway.
+# Tejasvi OS Full GUI & Versatile Application Stack (Debian Bookworm verified)
 
-sway
-lxqt-core
-wayland-protocols
-xwayland
-firefox-esr
+# Desktop Environment & Display Manager (Full GUI, User-Friendly)
+lxqt
+lightdm
+lightdm-gtk-greeter
+openbox
+picom
+nitrogen
+lxappearance
+arc-theme
+papirus-icon-theme
+fonts-dejavu
+fonts-liberation
+fonts-noto-core
+fonts-noto-color-emoji
+
+# Boot Splash Branding (Plymouth)
+plymouth
+plymouth-themes
+
+# Terminal & Shell Utilities
 kitty
+zsh
+tmux
+htop
+btop
+neofetch
+git
+curl
+wget
+rsync
+nano
+vim
+
+# Web Browser, Email & Media
+firefox-esr
+thunderbird
+vlc
+mpv
+
+# Office, PDF & Archives
+libreoffice
+libreoffice-gtk3
+evince
+engrampa
+
+# Development & Containers (Advanced Users)
+podman
+build-essential
+python3
+python3-pip
+nodejs
+npm
+
+# Virtualization & VMware Guest Integration (Auto-resize, Clipboard, Shared Folders)
+open-vm-tools
+open-vm-tools-desktop
+qemu-guest-agent
+
+# System, Disk, Network, Audio & Printing Tools
+gparted
+gnome-disk-utility
 network-manager
 network-manager-gnome
-waybar
-wofi
+pavucontrol
+pulseaudio
+cups
+system-config-printer
+ufw
+fail2ban
