@@ -73,8 +73,30 @@ jobs:
           if [ "${ISO_SRC}" != "${RELEASE_ISO}" ]; then
             mv -f "${ISO_SRC}" "${RELEASE_ISO}"
           fi
-          (cd build && sha256sum tejasvi-os-amd64.iso > SHA256SUMS.txt)
-          ls -lh "${RELEASE_ISO}" build/SHA256SUMS.txt
+          ISO_BYTES="$(stat -c%s "${RELEASE_ISO}")"
+          MAX_SINGLE_BYTES=2097152000
+
+          ASSETS=("build/SHA256SUMS.txt" "build/build.log")
+          REASSEMBLE_NOTE=""
+          if [ "${ISO_BYTES}" -le "${MAX_SINGLE_BYTES}" ]; then
+            (cd build && sha256sum tejasvi-os-amd64.iso > SHA256SUMS.txt)
+            ASSETS=("${RELEASE_ISO}" "${ASSETS[@]}")
+            DOWNLOAD_SECTION="- **ISO:** \`tejasvi-os-amd64.iso\`"
+          else
+            echo "ISO is ${ISO_BYTES} bytes (>2 GiB limit); splitting into 1500 MiB parts..."
+            rm -f build/tejasvi-os-amd64.iso.part.*
+            split -b 1500M -d -a 2 "${RELEASE_ISO}" "build/tejasvi-os-amd64.iso.part."
+            (cd build && sha256sum tejasvi-os-amd64.iso tejasvi-os-amd64.iso.part.* > SHA256SUMS.txt)
+            for p in build/tejasvi-os-amd64.iso.part.*; do
+              ASSETS+=("${p}")
+            done
+            DOWNLOAD_SECTION="- **Split ISO parts:** \`tejasvi-os-amd64.iso.part.*\`"
+            REASSEMBLE_NOTE="
+          ### Reassemble the ISO
+          - **Windows:** \`cmd /c copy /b tejasvi-os-amd64.iso.part.* tejasvi-os-amd64.iso\`
+          - **Linux/macOS:** \`cat tejasvi-os-amd64.iso.part.* > tejasvi-os-amd64.iso\`"
+          fi
+          ls -lh "${ASSETS[@]}"
 
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             TAG="${GITHUB_REF_NAME}"
@@ -86,12 +108,12 @@ jobs:
             PRERELEASE_FLAG="--prerelease"
           fi
 
-          NOTES="Automated Debian 12 (Bookworm) build from commit \`${GITHUB_SHA}\`.
+          NOTES="Automated Tejasvi OS 1.0 build (Full GUI LXQt, VMware-ready, custom Tejasvi OS branding) from commit \`${GITHUB_SHA}\`.
 
           ### Downloads
-          - **ISO:** \`tejasvi-os-amd64.iso\`
+          ${DOWNLOAD_SECTION}
           - **Checksum:** \`SHA256SUMS.txt\`
-          - **Build Log:** \`build.log\`
+          - **Build Log:** \`build.log\`${REASSEMBLE_NOTE}
 
           Verify integrity after downloading:
           \`\`\`bash
@@ -100,10 +122,10 @@ jobs:
 
           # shellcheck disable=SC2086
           if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release upload "${TAG}" "${RELEASE_ISO}" build/SHA256SUMS.txt build/build.log --clobber
+            gh release upload "${TAG}" "${ASSETS[@]}" --clobber
             gh release edit "${TAG}" --title "${TITLE}" --notes "${NOTES}"
           else
-            gh release create "${TAG}" "${RELEASE_ISO}" build/SHA256SUMS.txt build/build.log \
+            gh release create "${TAG}" "${ASSETS[@]}" \
               --title "${TITLE}" \
               --notes "${NOTES}" \
               --target "${GITHUB_SHA}" \
@@ -111,7 +133,6 @@ jobs:
           fi
 
           echo "Release URL: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
-          echo "Direct ISO URL: https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/tejasvi-os-amd64.iso"
 
       - name: Upload ISO Artifact
         if: always()

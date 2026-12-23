@@ -216,6 +216,8 @@ if [ -d /usr/share/live/build/bootloaders ]; then
 fi
 
 log "Building Tejasvi OS ISO (logging to ${LOG_FILE})..."
+# Maximize SquashFS compression for x86_64 so full GUI ISOs stay compact and under GitHub Releases' 2 GiB limit
+export MKSQUASHFS_OPTIONS="-comp xz -b 1M -Xbcj x86"
 lb build 2>&1 | tee "${LOG_FILE}"
 
 ISO_FILE="$(find "${BUILD_DIR}" -maxdepth 1 -name '*.iso' -type f | head -n 1 || true)"
