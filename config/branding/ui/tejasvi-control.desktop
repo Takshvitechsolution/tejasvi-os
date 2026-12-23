@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Tejasvi OS Control
+Comment=Check system status, virtualization, firewall and modes
+Exec=kitty -e sh -c "tejasvi-ctl status; echo ''; read -p 'Press Enter to close...'"
+Icon=/usr/share/pixmaps/tejasvi-icon.png
+Terminal=false
+Type=Application
+Categories=System;Settings;

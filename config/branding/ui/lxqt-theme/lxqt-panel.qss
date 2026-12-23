@@ -1,0 +1,120 @@
+/* Tejasvi OS — ProzillaOS-inspired LXQt Panel Theme */
+
+LXQtPanel #BackgroundWidget {
+    background: rgba(20, 25, 31, 0.80);
+    border-top: 1px solid rgba(229, 242, 255, 0.08);
+    color: #E5F2FF;
+}
+
+QToolTip {
+    background: rgba(30, 38, 46, 0.96);
+    color: #E5F2FF;
+    border: 1px solid #29343F;
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+
+/* Main Menu (Start Button) */
+#MainMenu {
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    margin: 4px 4px 4px 6px;
+    color: #E5F2FF;
+    font-weight: 600;
+}
+
+#MainMenu:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+#MainMenu:pressed {
+    background: rgba(77, 156, 255, 0.25);
+}
+
+QMenu {
+    background: rgba(30, 38, 46, 0.96);
+    color: #E5F2FF;
+    border: 1px solid #29343F;
+    border-radius: 8px;
+    padding: 6px;
+}
+
+QMenu::item {
+    padding: 7px 18px 7px 12px;
+    border-radius: 6px;
+    color: #E5F2FF;
+}
+
+QMenu::item:selected {
+    background: #29343F;
+    color: #FFFFFF;
+}
+
+QMenu::separator {
+    height: 1px;
+    background: rgba(229, 242, 255, 0.08);
+    margin: 4px 8px;
+}
+
+/* QuickLaunch & Taskbar */
+#QuickLaunch QToolButton,
+#TaskBar QToolButton {
+    background: transparent;
+    color: #E5F2FF;
+    border: none;
+    border-radius: 6px;
+    margin: 4px 2px;
+    padding: 4px 8px;
+}
+
+#QuickLaunch QToolButton:hover,
+#TaskBar QToolButton:hover {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+#TaskBar QToolButton:on {
+    background: rgba(77, 156, 255, 0.20);
+    border-bottom: 2px solid #4D9CFF;
+}
+
+/* Tray, Clock & Status */
+#Tray {
+    color: #E5F2FF;
+    margin: 0 4px;
+}
+
+#WorldClock {
+    color: #E5F2FF;
+    font-weight: 500;
+    padding: 0 10px;
+}
+
+#WorldClock:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+}
+
+#ShowDesktop {
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    margin: 6px 4px;
+}
+
+#ShowDesktop:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+#VolumePopup,
+#VolumePopup QToolButton {
+    background: transparent;
+    color: #E5F2FF;
+    border: none;
+}
+
+#VolumePopup QToolButton:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 6px;
+}

@@ -13,8 +13,8 @@ Tejasvi OS is designed for performance, security, and versatility. It serves as 
 - **Encrypted by Design**: Integrated support for LUKS2 and Btrfs subvolumes.
 
 ### 🧩 Modular Modes
-- **Client Mode (Default)**: Full GUI, user-friendly LXQt desktop (`lightdm` + `openbox` + `picom`, Arc-Dark + Papirus-Dark icons) with **Tejasvi OS** branding across BIOS/UEFI boot menus, Plymouth boot splash, login screen, desktop wallpaper, and OS identity (`/etc/os-release`).
-- **Pre-installed Versatile App Suite**: Firefox ESR, Thunderbird, LibreOffice, VLC, MPV, Evince, Engrampa, Kitty, GParted, GNOME Disks, CUPS printing, Podman, Build-Essential, Python 3, Node.js/npm, and NetworkManager.
+- **Client Mode (Default)**: Full GUI, user-friendly LXQt desktop styled with a **ProzillaOS-inspired theme** (`Tejasvi-Prozilla` Openbox window theme, translucent `48px` slate-navy taskbar, `picom` rounded corners/shadows, `Arc-Dark` + `Papirus-Dark` icons) and **Tejasvi OS** branding across BIOS/UEFI boot menus, Plymouth boot splash, LightDM login screen, desktop wallpaper, and OS identity (`/etc/os-release`).
+- **Pre-installed Versatile App Suite**: Firefox ESR, LibreOffice (Writer, Calc, Impress), VLC, Evince, Engrampa, FeatherPad, Kitty, Zsh, tmux, btop, Neofetch, GParted, GNOME Disks, CUPS printing, Podman, Python 3, Git, and NetworkManager — tuned to ship as a **single bootable ISO file**.
 - **VMware Ready**: Includes `open-vm-tools` and `open-vm-tools-desktop` out of the box (auto-resize display, clipboard sharing, shared folders) plus `qemu-guest-agent`.
 - **Server Mode**: Out-of-the-box support for Podman, Nginx, and Fail2Ban via `tejasvi-ctl enable-server`.
 - **Compatibility Layer**: Seamlessly run Windows (`.exe`) via Wine/DXVK and macOS apps via Darling.

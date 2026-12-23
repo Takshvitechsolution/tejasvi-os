@@ -1,0 +1,33 @@
+/* Tejasvi OS — ProzillaOS-inspired Application Launcher (Alt+Space / Alt+F2) */
+#panel {
+    background: rgba(20, 25, 31, 0.94);
+    border: 1px solid #29343F;
+    border-radius: 12px;
+    color: #E5F2FF;
+}
+
+#commandEd {
+    background: #1E262E;
+    color: #E5F2FF;
+    border: 1px solid #29343F;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13pt;
+    selection-background-color: #4D9CFF;
+}
+
+#commandList {
+    background: transparent;
+    color: #E5F2FF;
+    border: none;
+}
+
+#commandList::item {
+    padding: 8px;
+    border-radius: 6px;
+}
+
+#commandList::item:selected {
+    background: #29343F;
+    color: #FFFFFF;
+}

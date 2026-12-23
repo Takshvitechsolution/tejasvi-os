@@ -1,6 +1,6 @@
-// Tejasvi OS Plymouth Boot Splash Script
-Window.SetBackgroundTopColor(0.055, 0.067, 0.090);
-Window.SetBackgroundBottomColor(0.110, 0.125, 0.161);
+// Tejasvi OS Plymouth Boot Splash Script (ProzillaOS slate-navy palette)
+Window.SetBackgroundTopColor(0.051, 0.067, 0.078);
+Window.SetBackgroundBottomColor(0.118, 0.149, 0.180);
 
 logo.image = Image("logo.png");
 logo.sprite = Sprite(logo.image);

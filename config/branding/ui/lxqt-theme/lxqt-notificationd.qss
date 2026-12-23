@@ -1,0 +1,21 @@
+/* Tejasvi OS — ProzillaOS-inspired LXQt Notifications */
+Notification {
+    background: rgba(30, 38, 46, 0.94);
+    border: 1px solid #4D9CFF;
+    border-radius: 10px;
+    color: #E5F2FF;
+}
+
+QLabel {
+    color: #E5F2FF;
+}
+
+#appLabel {
+    color: #4D9CFF;
+    font-weight: 600;
+}
+
+#summaryLabel {
+    font-weight: 600;
+    color: #FFFFFF;
+}

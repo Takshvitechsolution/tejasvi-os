@@ -1,0 +1,84 @@
+# Tejasvi-Prozilla Openbox 3 Theme
+# Inspired by ProzillaOS design tokens (slate-navy, ice-white, blue/yellow/red/green accents)
+
+border.width: 1
+window.client.padding.width: 0
+window.client.padding.height: 0
+window.handle.width: 0
+padding.width: 8
+padding.height: 6
+
+# Geometry & alignment
+window.label.text.justify: left
+
+# Borders
+window.active.border.color: #29343F
+window.inactive.border.color: #14191F
+window.active.title.separator.color: #1E262E
+window.inactive.title.separator.color: #14191F
+
+# Active titlebar
+window.active.title.bg: flat solid
+window.active.title.bg.color: #1E262E
+window.active.label.bg: parentrelative
+window.active.label.text.color: #E5F2FF
+
+# Inactive titlebar
+window.inactive.title.bg: flat solid
+window.inactive.title.bg.color: #14191F
+window.inactive.label.bg: parentrelative
+window.inactive.label.text.color: #A0A9B2
+
+# Window buttons (ProzillaOS palette)
+window.active.button.unpressed.bg: parentrelative
+window.active.button.unpressed.image.color: #A0A9B2
+window.active.button.hover.bg: flat solid
+window.active.button.hover.bg.color: #29343F
+window.active.button.hover.image.color: #E5F2FF
+window.active.button.pressed.bg: flat solid
+window.active.button.pressed.bg.color: #4D9CFF
+window.active.button.pressed.image.color: #E5F2FF
+window.active.button.close.hover.bg: flat solid
+window.active.button.close.hover.bg.color: #FF4D5B
+window.active.button.close.hover.image.color: #FFFFFF
+window.active.button.iconify.hover.image.color: #FED24C
+window.active.button.max.hover.image.color: #4DFF8B
+window.active.button.disabled.image.color: #5C6166
+
+window.inactive.button.unpressed.bg: parentrelative
+window.inactive.button.unpressed.image.color: #5C6166
+window.inactive.button.hover.bg: flat solid
+window.inactive.button.hover.bg.color: #1E262E
+window.inactive.button.hover.image.color: #A0A9B2
+
+# Menus
+menu.border.width: 1
+menu.border.color: #29343F
+menu.overlap.x: -2
+menu.overlap.y: 0
+menu.title.bg: flat solid
+menu.title.bg.color: #14191F
+menu.title.text.color: #4D9CFF
+menu.title.text.justify: left
+menu.items.bg: flat solid
+menu.items.bg.color: #1E262E
+menu.items.text.color: #E5F2FF
+menu.items.disabled.text.color: #5C6166
+menu.items.active.bg: flat solid
+menu.items.active.bg.color: #29343F
+menu.items.active.text.color: #FFFFFF
+menu.separator.color: #29343F
+menu.separator.padding.width: 6
+menu.separator.padding.height: 4
+
+# OSD (Alt+Tab)
+osd.border.width: 1
+osd.border.color: #4D9CFF
+osd.bg: flat solid
+osd.bg.color: #1E262E
+osd.label.bg: parentrelative
+osd.label.text.color: #E5F2FF
+osd.hilight.bg: flat solid
+osd.hilight.bg.color: #4D9CFF
+osd.unhilight.bg: flat solid
+osd.unhilight.bg.color: #14191F

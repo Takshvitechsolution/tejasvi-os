@@ -1,29 +1,27 @@
-# Tejasvi OS Full GUI & Versatile Application Stack (Debian Bookworm verified)
+# Tejasvi OS Full GUI & Versatile Application Stack (Single-File ISO Optimized)
+# Tuned for Debian Bookworm — keeps ISO well under 2 GiB as a single direct download.
 
-# Desktop Environment & Display Manager (Full GUI, User-Friendly)
+# Desktop Environment & Display Manager (ProzillaOS-inspired LXQt UI)
 lxqt
 lightdm
 lightdm-gtk-greeter
 openbox
 picom
-nitrogen
 lxappearance
 arc-theme
 papirus-icon-theme
 fonts-dejavu
 fonts-liberation
-fonts-noto-core
 fonts-noto-color-emoji
 
 # Boot Splash Branding (Plymouth)
 plymouth
 plymouth-themes
 
-# Terminal & Shell Utilities
+# Terminal, Shell & Editors
 kitty
 zsh
 tmux
-htop
 btop
 neofetch
 git
@@ -31,27 +29,22 @@ curl
 wget
 rsync
 nano
-vim
+featherpad
 
-# Web Browser, Email & Media
+# Web Browser, Media, Office & Archives
 firefox-esr
-thunderbird
 vlc
-mpv
-
-# Office, PDF & Archives
-libreoffice
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
 libreoffice-gtk3
 evince
 engrampa
 
 # Development & Containers (Advanced Users)
 podman
-build-essential
 python3
 python3-pip
-nodejs
-npm
 
 # Virtualization & VMware Guest Integration (Auto-resize, Clipboard, Shared Folders)
 open-vm-tools

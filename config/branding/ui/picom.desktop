@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Picom Compositor
+Comment=ProzillaOS-inspired shadows, rounded corners and smooth fades
+Exec=picom --config /etc/xdg/picom.conf -b
+OnlyShowIn=LXQt;Openbox;
+Terminal=false

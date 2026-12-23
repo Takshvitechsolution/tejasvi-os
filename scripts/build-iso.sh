@@ -150,7 +150,35 @@ stage_unix_file "${BRAND_DIR}/50-tejasvi.conf" "config/includes.chroot/etc/light
 # Default LXQt desktop wallpaper & icons for new/live users
 stage_unix_file "${BRAND_DIR}/lxqt-desktop-settings.conf" "config/includes.chroot/etc/skel/.config/pcmanfm-qt/lxqt/settings.conf"
 
-# Chroot hook to lock in Tejasvi OS branding & activate Plymouth theme
+# ProzillaOS-inspired UI theme suite (Openbox + LXQt + Picom + GTK3)
+log "Injecting ProzillaOS-inspired Tejasvi-Prozilla UI theme suite..."
+stage_unix_file "${BRAND_DIR}/ui/openbox-theme/themerc" \
+  "config/includes.chroot/usr/share/themes/Tejasvi-Prozilla/openbox-3/themerc"
+stage_unix_file "${BRAND_DIR}/ui/lxqt-theme/lxqt-panel.qss" \
+  "config/includes.chroot/usr/share/lxqt/themes/tejasvi-prozilla/lxqt-panel.qss"
+stage_unix_file "${BRAND_DIR}/ui/lxqt-theme/lxqt-notificationd.qss" \
+  "config/includes.chroot/usr/share/lxqt/themes/tejasvi-prozilla/lxqt-notificationd.qss"
+stage_unix_file "${BRAND_DIR}/ui/lxqt-theme/lxqt-runner.qss" \
+  "config/includes.chroot/usr/share/lxqt/themes/tejasvi-prozilla/lxqt-runner.qss"
+stage_unix_file "${BRAND_DIR}/ui/picom.conf" \
+  "config/includes.chroot/etc/xdg/picom.conf"
+stage_unix_file "${BRAND_DIR}/ui/picom.desktop" \
+  "config/includes.chroot/etc/skel/.config/autostart/picom.desktop"
+stage_unix_file "${BRAND_DIR}/ui/panel.conf" \
+  "config/includes.chroot/etc/skel/.config/lxqt/panel.conf"
+stage_unix_file "${BRAND_DIR}/ui/lxqt.conf" \
+  "config/includes.chroot/etc/skel/.config/lxqt/lxqt.conf"
+stage_unix_file "${BRAND_DIR}/ui/session.conf" \
+  "config/includes.chroot/etc/skel/.config/lxqt/session.conf"
+stage_unix_file "${BRAND_DIR}/ui/gtk3-settings.ini" \
+  "config/includes.chroot/etc/skel/.config/gtk-3.0/settings.ini"
+stage_unix_file "${BRAND_DIR}/ui/tejasvi-control.desktop" \
+  "config/includes.chroot/usr/share/applications/tejasvi-control.desktop"
+stage_unix_file "${BRAND_DIR}/ui/tejasvi-control.desktop" \
+  "config/includes.chroot/etc/skel/Desktop/tejasvi-control.desktop"
+chmod 0755 "config/includes.chroot/etc/skel/Desktop/tejasvi-control.desktop"
+
+# Chroot hook to lock in Tejasvi OS branding, Prozilla UI defaults & activate Plymouth theme
 mkdir -p config/hooks/normal
 cat > config/hooks/normal/99-tejasvi-branding.hook.chroot <<'EOF'
 #!/bin/sh
@@ -167,15 +195,34 @@ if [ -f /usr/share/backgrounds/tejasvi/wallpaper.png ]; then
   cp -f /usr/share/backgrounds/tejasvi/wallpaper.png /usr/share/desktop-base/active-theme/wallpaper/contents/images/1920x1080.png || true
 fi
 
+# Set Tejasvi-Prozilla as the system-wide default Openbox window theme
+if [ -f /etc/xdg/openbox/rc.xml ]; then
+  sed -i 's|<name>Clearlooks</name>|<name>Tejasvi-Prozilla</name>|g' /etc/xdg/openbox/rc.xml
+  sed -i 's|<name>Onyx</name>|<name>Tejasvi-Prozilla</name>|g' /etc/xdg/openbox/rc.xml
+fi
+
+# Create clean Desktop quick-launch shortcuts from installed .desktop entries
+mkdir -p /etc/skel/Desktop
+for app in firefox-esr.desktop pcmanfm-qt.desktop kitty.desktop libreoffice-writer.desktop vlc.desktop; do
+  if [ -f "/usr/share/applications/${app}" ]; then
+    cp -f "/usr/share/applications/${app}" "/etc/skel/Desktop/${app}"
+    chmod 0755 "/etc/skel/Desktop/${app}"
+  fi
+done
+
 # Activate custom Tejasvi OS Plymouth boot splash theme and rebuild initramfs
 if command -v plymouth-set-default-theme >/dev/null 2>&1; then
   plymouth-set-default-theme -R tejasvi || true
 fi
 
-# Enable LightDM graphical login manager and VMware guest tools
+# Enable LightDM graphical login manager, VMware guest tools & NetworkManager
 systemctl enable lightdm.service 2>/dev/null || true
 systemctl enable open-vm-tools.service 2>/dev/null || true
 systemctl enable NetworkManager.service 2>/dev/null || true
+
+# Clean package caches so the single-file ISO stays compact (< 2 GiB)
+apt-get clean || true
+rm -rf /var/cache/apt/archives/*.deb /var/lib/apt/lists/* || true
 EOF
 chmod 0755 config/hooks/normal/99-tejasvi-branding.hook.chroot
 
